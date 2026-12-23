@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Brain Quest</title><style>html,body{margin:0;background:#f7f3ff}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Ayush Quest</title><style>html,body{margin:0;background:#f7f3ff}</style></head><body>
 <div id="bq">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap");
@@ -114,7 +114,7 @@
   function render(h){el.innerHTML=h}
 
   function login(err){
-    render('<div class="loginhero"><div class="logo float" aria-hidden="true">🧠</div><h1>Brain Quest</h1><p class="sub">5 fun quests every day. Collect stars, build a streak!</p></div>'+
+    render('<div class="loginhero"><div class="logo float" aria-hidden="true">🧠</div><h1>Ayush Quest</h1><p class="sub">5 fun quests every day. Collect stars, build a streak!</p></div>'+
       '<div class="card"><form id="bq-login"><label for="bq-code">Enter your secret code</label>'+
       '<input id="bq-code" class="big" autocomplete="off" autocapitalize="characters" maxlength="12" required>'+
       (err?'<div class="msg err">'+esc(err)+'</div>':'')+
@@ -271,7 +271,7 @@
 
   function admin(){
     var d=state.data;
-    var h='<div class="row"><div class="grow"><h1>Parent desk</h1><p class="sub">Brain Quest for '+esc(d.kid_name)+'</p></div><button class="ghost sm" id="bq-out">Sign out</button></div>';
+    var h='<div class="row"><div class="grow"><h1>Parent desk</h1><p class="sub">Ayush Quest for '+esc(d.kid_name)+'</p></div><button class="ghost sm" id="bq-out">Sign out</button></div>';
     h+='<div class="tabs" role="tablist"><button role="tab" class="'+(state.tab==="progress"?"":"ghost")+'" data-tab="progress" aria-selected="'+(state.tab==="progress")+'">📈 Progress</button>'+
        '<button role="tab" class="'+(state.tab==="tasks"?"":"ghost")+'" data-tab="tasks" aria-selected="'+(state.tab==="tasks")+'">📝 Tasks</button></div>';
     if(state.msg){h+='<div class="msg">'+esc(state.msg)+'</div>';state.msg=null;}
