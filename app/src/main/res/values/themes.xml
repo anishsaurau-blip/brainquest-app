@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.BQ" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="colorPrimary">@color/violet</item>
+        <item name="android:windowBackground">@color/cream</item>
+        <item name="android:statusBarColor">@color/cream</item>
+        <item name="android:navigationBarColor">@color/cream</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.BQ.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/violet</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.BQ</item>
+    </style>
+</resources>
