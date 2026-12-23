@@ -1,48 +1,96 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Brain Quest</title><style>html,body{margin:0;background:#fbf7f0}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Brain Quest</title><style>html,body{margin:0;background:#f7f3ff}</style></head><body>
 <div id="bq">
 <style>
-#bq{--ink:#1c1b29;--muted:#6b6880;--bg:#fbf7f0;--card:#fff;--line:#e8e1d4;--sun:#ffb020;--ok:#1f9d6b;--accent:#5b4bdb;
-  font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);background:var(--bg);max-width:560px;margin:0 auto;padding:18px 14px 40px;box-sizing:border-box;min-height:100%}
+@import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap");
+#bq{--ink:#1d1b3a;--muted:#6c6890;--bg:#f7f3ff;--card:#fff;--line:#e7e1f7;--sun:#ffb020;--ok:#1f9d6b;--accent:#6a4cff;--pink:#ff5d8f;
+  --Maths:#6a4cff;--Science:#12b886;--Technology:#1c7ed6;--Reading:#f76707;--Body:#e64980;
+  font-family:"Baloo 2","Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink);max-width:560px;margin:0 auto;padding:16px 14px 48px;box-sizing:border-box;min-height:100vh;position:relative;
+  background:radial-gradient(circle at 10% 0%,#ffe8f1 0,transparent 40%),radial-gradient(circle at 100% 20%,#e3f6ff 0,transparent 40%),radial-gradient(circle at 0% 80%,#fff4d6 0,transparent 40%),var(--bg)}
 #bq *{box-sizing:border-box}
-#bq h1{font-size:26px;margin:0;letter-spacing:-.3px}
+#bq h1{font-size:28px;margin:0;line-height:1.1;font-weight:800}
 #bq .sub{color:var(--muted);font-size:14px;margin:2px 0 14px}
-#bq .card{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+#bq .card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:14px;margin:12px 0;box-shadow:0 6px 0 var(--line)}
 #bq .row{display:flex;align-items:center;gap:10px}
 #bq .grow{flex:1;min-width:0}
-#bq button{font:inherit;cursor:pointer;border-radius:12px;border:1.5px solid var(--ink);background:var(--ink);color:#fff;padding:10px 14px;font-weight:700}
-#bq button.ghost{background:transparent;color:var(--ink)}
-#bq button.sm{padding:6px 10px;font-size:13px;border-radius:10px}
-#bq button:focus-visible,#bq input:focus-visible,#bq select:focus-visible,#bq textarea:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-#bq input,#bq select,#bq textarea{font:inherit;width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fff;color:var(--ink)}
-#bq label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:8px 0 4px}
-#bq .tag{display:inline-block;font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;color:#fff}
-#bq .Maths{background:#5b4bdb}#bq .Science{background:#1f9d6b}#bq .Technology{background:#0e7ac4}#bq .Reading{background:#d9480f}#bq .Body{background:#c2255c}
-#bq .task{display:flex;gap:12px;align-items:flex-start}
-#bq .tick{flex:none;width:52px;height:52px;border-radius:50%;border:2.5px solid var(--line);background:#fff;color:var(--line);font-size:26px;padding:0;display:grid;place-items:center}
-#bq .tick.on{background:var(--sun);border-color:var(--sun);color:#fff}
-#bq .task h3{margin:6px 0 2px;font-size:17px}
-#bq .task p{margin:0;color:var(--muted);font-size:14px;line-height:1.45}
-#bq .adult{font-size:12px;color:#a35a00;font-weight:700;margin-top:4px}
-#bq .done h3{text-decoration:line-through;text-decoration-color:var(--sun);text-decoration-thickness:3px}
-#bq .stars{font-size:30px;font-weight:900}
-#bq .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px}
-#bq .day{text-align:center;font-size:12px;color:var(--muted)}
-#bq .bar{height:60px;border-radius:8px;background:#f1ebdf;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}
-#bq .bar i{display:block;width:100%;background:var(--sun)}
-#bq .tabs{display:flex;gap:6px;margin:6px 0 4px}
-#bq .tabs button{flex:1}
-#bq .msg{padding:10px 12px;border-radius:12px;background:#fff3d6;font-size:14px;margin:8px 0}
+#bq button{font:inherit;cursor:pointer;border-radius:16px;border:none;background:var(--accent);color:#fff;padding:11px 16px;font-weight:800;box-shadow:0 4px 0 #4b33c7;transition:transform .08s}
+#bq button:active{transform:translateY(3px);box-shadow:0 1px 0 #4b33c7}
+#bq button.ghost{background:#fff;color:var(--ink);box-shadow:0 4px 0 var(--line);border:2px solid var(--line)}
+#bq button.sm{padding:7px 12px;font-size:14px;border-radius:12px}
+#bq button:focus-visible,#bq input:focus-visible,#bq select:focus-visible,#bq textarea:focus-visible,#bq summary:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+#bq input,#bq select,#bq textarea{font:inherit;width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}
+#bq label{display:block;font-size:14px;font-weight:700;color:var(--muted);margin:8px 0 4px}
+#bq .tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 10px;border-radius:999px;color:#fff;letter-spacing:.2px}
+#bq .Maths{background:var(--Maths)}#bq .Science{background:var(--Science)}#bq .Technology{background:var(--Technology)}#bq .Reading{background:var(--Reading)}#bq .Body{background:var(--Body)}
+/* hero */
+#bq .hero{background:linear-gradient(135deg,#6a4cff 0%,#b84cff 55%,#ff5d8f 100%);color:#fff;border-radius:28px;padding:18px;display:flex;gap:14px;align-items:center;box-shadow:0 8px 0 #4b33c7;position:relative;overflow:hidden}
+#bq .hero::after{content:"";position:absolute;right:-40px;top:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.12)}
+#bq .hero h1{color:#fff}
+#bq .hero .sub{color:rgba(255,255,255,.85);margin:2px 0 0}
+#bq .avatar{font-size:44px;line-height:1;cursor:pointer;user-select:none;background:rgba(255,255,255,.18);border:none;box-shadow:none;border-radius:20px;padding:6px 8px}
+#bq .ring{position:relative;width:86px;height:86px;flex:none}
+#bq .ring svg{transform:rotate(-90deg)}
+#bq .ring .lbl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-weight:800;line-height:1;font-size:22px}
+#bq .ring .lbl small{display:block;font-size:11px;font-weight:700;opacity:.9}
+#bq .ring circle{transition:stroke-dashoffset .8s cubic-bezier(.2,.9,.3,1.2)}
+#bq .cheer{font-size:18px;font-weight:800;text-align:center;margin:14px 0 4px}
+/* quests */
+#bq .quest{border-radius:22px;background:#fff;border:2px solid var(--line);margin:12px 0;box-shadow:0 6px 0 var(--line);overflow:hidden;transition:transform .15s}
+#bq .quest .top{display:flex;gap:12px;align-items:center;padding:12px}
+#bq .emo{flex:none;width:54px;height:54px;border-radius:18px;display:grid;place-items:center;font-size:28px;color:#fff}
+#bq .quest h3{margin:2px 0 0;font-size:18px;line-height:1.2}
+#bq .qn{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+#bq .tick{flex:none;width:58px;height:58px;border-radius:50%;border:3px dashed #cfc6ef;background:#fff;color:#cfc6ef;font-size:28px;padding:0;display:grid;place-items:center;box-shadow:none}
+#bq .tick.on{background:var(--sun);border:3px solid #fff;color:#fff;box-shadow:0 0 0 3px var(--sun)}
+#bq .quest.done{background:linear-gradient(135deg,#fffaf0,#fff3d6);border-color:#ffd88a;box-shadow:0 6px 0 #ffd88a}
+#bq .quest.done h3{text-decoration:line-through;text-decoration-color:var(--sun);text-decoration-thickness:3px}
+#bq .more{padding:0 14px 14px}
+#bq .more p{margin:0 0 6px;color:#4a4670;font-size:15px;line-height:1.5}
+#bq .openbtn{background:none;border:none;box-shadow:none;color:var(--accent);padding:2px 0;font-size:14px}
+#bq .adult{font-size:13px;color:#a35a00;font-weight:800;margin:4px 0}
+#bq .note{margin-top:10px}#bq .note textarea{min-height:100px;font-size:16px}
+#bq .mynote{margin-top:8px;padding:10px 12px;border-radius:14px;background:#f3efff;font-size:15px;white-space:pre-wrap;color:var(--ink);border-left:5px solid var(--accent)}
+#bq .photo{display:block;margin-top:8px;max-width:100%;max-height:260px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#bq .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+#bq .chip{display:inline-flex;align-items:center;gap:6px;background:#f3efff;color:var(--accent);border:2px solid #e2dbff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:none;margin:0}
+#bq .chip.red{background:#fff0f3;color:#d6336c;border-color:#ffd6e0}
+/* week */
+#bq .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:10px}
+#bq .day{text-align:center;font-size:12px;color:var(--muted);font-weight:700}
+#bq .dot{width:40px;height:40px;margin:0 auto 4px;border-radius:50%;display:grid;place-items:center;background:#f1edfb;font-weight:800;color:var(--muted);font-size:14px}
+#bq .dot.got{background:linear-gradient(135deg,#ffcf4d,#ff9f1c);color:#fff}
+#bq .dot.today{box-shadow:0 0 0 3px var(--accent)}
+#bq .streak{display:flex;gap:10px;align-items:center;font-weight:800}
+#bq .bigstat{font-size:30px;font-weight:800;line-height:1}
+#bq .bar{height:60px;border-radius:10px;background:#f1edfb;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}#bq .bar i{display:block;width:100%;background:linear-gradient(#ffcf4d,#ff9f1c)}
+#bq .stars{font-size:30px;font-weight:800}
+/* misc */
+#bq .tabs{display:flex;gap:8px;margin:12px 0 4px}#bq .tabs button{flex:1}
+#bq .msg{padding:10px 12px;border-radius:14px;background:#fff3d6;font-size:14px;margin:8px 0}
 #bq .err{background:#ffe3e3}
-#bq .wd{font-weight:900;margin:16px 0 4px;font-size:15px}
+#bq .wd{font-weight:800;margin:16px 0 4px;font-size:16px}
 #bq .tl{display:flex;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
-#bq .tl .t{flex:1;min-width:0;font-size:14px}
-#bq .off{opacity:.45}
-#bq .center{text-align:center}
-#bq .big{font-size:22px;letter-spacing:4px;text-align:center;text-transform:uppercase}
-#bq .note{margin-top:10px}#bq .note textarea{min-height:90px;font-size:15px}#bq .mynote{margin-top:8px;padding:8px 10px;border-radius:10px;background:#f6f1e7;font-size:14px;white-space:pre-wrap;color:var(--ink)}#bq .linkbtn{background:none;border:none;color:var(--accent);padding:4px 0;font-weight:800;font-size:14px}
-#bq .photo{display:block;margin-top:8px;max-width:100%;max-height:260px;border-radius:12px;border:1.5px solid var(--line)}#bq .acts{display:flex;gap:14px;flex-wrap:wrap}
-#bq .cheer{font-size:18px;font-weight:800;text-align:center;margin:12px 0}
-@media (prefers-reduced-motion:no-preference){#bq .tick.on{animation:pop .35s ease}@keyframes pop{50%{transform:scale(1.18)}}}
+#bq .tl .t{flex:1;min-width:0;font-size:15px}
+#bq .off{opacity:.45}#bq .center{text-align:center}
+#bq .big{font-size:26px;letter-spacing:6px;text-align:center;text-transform:uppercase;font-weight:800}
+#bq .loginhero{text-align:center;padding:26px 10px 8px}
+#bq .loginhero .logo{font-size:72px;display:inline-block}
+#bq .celebrate{position:fixed;inset:0;background:rgba(29,27,58,.55);display:grid;place-items:center;z-index:50;padding:20px}
+#bq .celebrate .box{background:#fff;border-radius:28px;padding:26px 22px;text-align:center;max-width:340px;box-shadow:0 10px 0 #ffd88a}
+#bq .celebrate .trophy{font-size:80px;line-height:1}
+#bq canvas.confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60}
+@media (prefers-reduced-motion:no-preference){
+  #bq .pop{animation:bqpop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes bqpop{0%{transform:scale(.6)}60%{transform:scale(1.25)}100%{transform:scale(1)}}
+  #bq .wiggle{animation:bqwig .6s ease}
+  @keyframes bqwig{20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+  #bq .float{animation:bqfloat 3s ease-in-out infinite}
+  @keyframes bqfloat{50%{transform:translateY(-6px)}}
+  #bq .quest.enter{animation:bqin .45s both}
+  @keyframes bqin{from{opacity:0;transform:translateY(14px)}}
+  #bq .dot.today{animation:bqpulse 1.8s infinite}
+  @keyframes bqpulse{50%{box-shadow:0 0 0 6px rgba(106,76,255,.25)}}
+  #bq .celebrate .box{animation:bqpop .6s cubic-bezier(.2,1.6,.4,1)}
+}
 </style>
 <div id="bq-app" aria-live="polite"></div>
 <script>
@@ -65,11 +113,11 @@
   function render(h){el.innerHTML=h}
 
   function login(err){
-    render('<h1>🧠 Brain Quest</h1><p class="sub">5 small quests a day. Collect your stars!</p>'+
-      '<div class="card"><form id="bq-login"><label for="bq-code">Enter your code</label>'+
+    render('<div class="loginhero"><div class="logo float" aria-hidden="true">🧠</div><h1>Brain Quest</h1><p class="sub">5 fun quests every day. Collect stars, build a streak!</p></div>'+
+      '<div class="card"><form id="bq-login"><label for="bq-code">Enter your secret code</label>'+
       '<input id="bq-code" class="big" autocomplete="off" autocapitalize="characters" maxlength="12" required>'+
       (err?'<div class="msg err">'+esc(err)+'</div>':'')+
-      '<div style="margin-top:12px"><button style="width:100%">Start ▶</button></div></form></div>'+
+      '<div style="margin-top:14px"><button style="width:100%;font-size:18px">Start my quests 🚀</button></div></form></div>'+
       '<p class="sub center">Child code opens today\'s quests. Parent code opens progress and task editing.</p>');
     document.getElementById("bq-login").onsubmit=function(e){e.preventDefault();var c=document.getElementById("bq-code").value.trim().toUpperCase();if(c) open(c);};
   }
@@ -81,36 +129,65 @@
   }
   function logout(){store("bq_code",null);state={code:null,tab:"progress"};login();}
 
+  var AVATARS=["🦊","🚀","🦖","🐼","🦁","🐯","🐸","🦄","🐙","🤖"];
+  var CHEERS0=["Let's go, champ! Pick your first quest 💪","A new day, a new adventure! 🌈","Ready to power up your brain? ⚡"];
+  var CHEERS1=["Nice! Keep the streak alive 🔥","You're on fire! 🔥","Awesome work, keep going! 🚀","Brain power rising! 🧠"];
+  function pick(a){return a[Math.floor(Math.random()*a.length)]}
+  function ring(n,total){
+    var r=36,c=2*Math.PI*r,p=total?n/total:0;
+    return '<div class="ring" role="img" aria-label="'+n+' of '+total+' quests done"><svg width="86" height="86" viewBox="0 0 86 86">'+
+      '<circle cx="43" cy="43" r="'+r+'" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="9"/>'+
+      '<circle id="bq-ring" cx="43" cy="43" r="'+r+'" fill="none" stroke="#ffd43b" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+c.toFixed(1)+'" stroke-dashoffset="'+(c*(1-(state.lastP||0))).toFixed(1)+'" data-to="'+(c*(1-p)).toFixed(1)+'"/></svg>'+
+      '<div class="lbl"><div>'+n+'/'+total+'<small>⭐ today</small></div></div></div>';
+  }
   function kid(){
     var d=state.data, n=d.tasks.filter(function(t){return t.done}).length, total=d.tasks.length;
-    var cheer = total && n===total ? "🎉 All done! Super star, "+esc(d.kid_name)+"!" : n ? "Great going! "+(total-n)+" more to go." : "Let's start with one quest!";
-    var h='<div class="row"><div class="grow"><h1>Hi '+esc(d.kid_name)+'! 👋</h1><p class="sub">'+DAYS[new Date().getDay()]+' · today\'s quests</p></div>'+
-      '<div class="center"><div class="stars">⭐ '+n+'/'+total+'</div></div></div>';
-    h+='<div class="cheer">'+cheer+'</div>';
-    if(!total) h+='<div class="card">No quests for today. Enjoy your day!</div>';
-    d.tasks.forEach(function(t){
-      h+='<div class="card task'+(t.done?' done':'')+'"><button class="tick'+(t.done?' on':'')+'" data-id="'+t.id+'" aria-pressed="'+t.done+'" aria-label="Mark '+esc(t.title)+' as '+(t.done?'not done':'done')+'">'+(t.done?'★':'✓')+'</button>'+
-        '<div class="grow"><span class="tag '+cls(t.subject)+'">'+ICON[t.subject]+' '+esc(t.subject)+'</span><h3>'+esc(t.title)+'</h3><p>'+esc(t.details)+'</p>'+
-        (t.needs_adult?'<div class="adult">👨‍👩‍👧 Do this with an adult</div>':'')+
-        (state.writing===t.id
-          ? '<form class="note" data-note="'+t.id+'"><label for="bq-n-'+t.id+'">Write about this task: what did you do, what did you learn?</label><textarea id="bq-n-'+t.id+'" maxlength="3000">'+esc(t.note)+'</textarea><div class="row" style="margin-top:8px"><button class="sm">Save ⭐</button><button type="button" class="ghost sm" data-cancel="1">Cancel</button></div></form>'
-          : (t.note?'<div class="mynote">'+esc(t.note)+'</div>':'')+
+    if(state.avatar==null){ var sa=store("bq_avatar"); state.avatar = sa!=null ? Number(sa) : Math.floor(Math.random()*AVATARS.length); }
+    if(!state.cheer || state.cheerN!==n){ state.cheerN=n; state.cheer = total && n===total ? "🏆 All quests done! You're a super star, "+esc(d.kid_name)+"!" : n ? pick(CHEERS1)+' '+(total-n)+' left.' : pick(CHEERS0); }
+    var h='<div class="hero"><button class="avatar float" id="bq-av" aria-label="Change my buddy">'+AVATARS[state.avatar]+'</button>'+
+      '<div class="grow"><h1>Hi '+esc(d.kid_name)+'!</h1><p class="sub">'+DAYS[new Date().getDay()]+' quests</p></div>'+ring(n,total)+'</div>';
+    h+='<div class="cheer" aria-live="polite">'+state.cheer+'</div>';
+    if(!total) h+='<div class="card center">No quests today. Enjoy your free day! 🎈</div>';
+    d.tasks.forEach(function(t,i){
+      var c=cls(t.subject), open=state.open===t.id;
+      h+='<div class="quest'+(t.done?' done':'')+(state.entered?'':' enter')+'" style="animation-delay:'+(i*60)+'ms">'+
+        '<div class="top"><div class="emo '+c+(state.pop===t.id?' wiggle':'')+'" aria-hidden="true">'+ICON[t.subject]+'</div>'+
+        '<div class="grow"><div class="qn">Quest '+(i+1)+' · <span style="color:var(--'+c+')">'+esc(t.subject)+'</span></div><h3>'+esc(t.title)+'</h3>'+
+        '<button class="openbtn" data-open="'+t.id+'" aria-expanded="'+open+'">'+(open?'Hide ▲':'How to do it ▼')+'</button></div>'+
+        '<button class="tick'+(t.done?' on':'')+(state.pop===t.id?' pop':'')+'" data-id="'+t.id+'" aria-pressed="'+t.done+'" aria-label="Mark '+esc(t.title)+' as '+(t.done?'not done':'done')+'">'+(t.done?'★':'✓')+'</button></div>';
+      if(open || state.writing===t.id || t.note || t.photo || state.uploading===t.id){
+        h+='<div class="more">'+(open?'<p>'+esc(t.details)+'</p>'+(t.needs_adult?'<div class="adult">👨‍👩‍👧 Do this with an adult</div>':''):'');
+        if(state.writing===t.id){
+          h+='<form class="note" data-note="'+t.id+'"><label for="bq-n-'+t.id+'">What did you do? What did you learn?</label><textarea id="bq-n-'+t.id+'" maxlength="3000">'+esc(t.note)+'</textarea><div class="row" style="margin-top:8px"><button class="sm">Save ⭐</button><button type="button" class="ghost sm" data-cancel="1">Cancel</button></div></form>';
+        } else {
+          h+=(t.note?'<div class="mynote">'+esc(t.note)+'</div>':'')+
             (t.photo?'<img class="photo" src="'+t.photo+'" alt="Photo for '+esc(t.title)+'">':'')+
-            (state.uploading===t.id?'<p class="sub" style="margin:6px 0 0">Uploading photo…</p>':'')+
-            '<div class="acts"><button class="linkbtn" data-write="'+t.id+'">✏️ '+(t.note?'Edit what I wrote':'Write about it')+'</button>'+
-            '<label class="linkbtn" style="cursor:pointer;margin:0;color:var(--accent);font-size:14px">📷 '+(t.photo?'Change photo':'Add photo')+'<input type="file" accept="image/*" data-photo="'+t.id+'" style="position:absolute;opacity:0;width:1px;height:1px"></label>'+
-            (t.photo?'<button class="linkbtn" data-rmphoto="'+t.id+'" style="color:#c92a2a">Remove photo</button>':'')+'</div>')+
-        '</div></div>';
+            (state.uploading===t.id?'<p class="sub" style="margin:6px 0 0">📤 Uploading photo…</p>':'');
+          if(open || t.note || t.photo) h+='<div class="acts"><button class="chip" data-write="'+t.id+'">✏️ '+(t.note?'Edit my story':'Write about it')+'</button>'+
+            '<label class="chip">📷 '+(t.photo?'Change photo':'Add photo')+'<input type="file" accept="image/*" data-photo="'+t.id+'" style="position:absolute;opacity:0;width:1px;height:1px"></label>'+
+            (t.photo?'<button class="chip red" data-rmphoto="'+t.id+'">✖ Remove photo</button>':'')+'</div>';
+        }
+        h+='</div>';
+      }
+      h+='</div>';
     });
-    h+='<div class="card"><b>Your last 7 days</b>'+weekBars(d.week, total||5)+'</div>';
+    h+='<div class="card">'+weekView(d.week, total||5)+'</div>';
     h+='<p class="center"><button class="ghost sm" id="bq-out">Sign out</button></p>';
-    render(h);
+    if(state.celebrate) h+='<div class="celebrate" role="dialog" aria-modal="true" aria-label="All quests done"><div class="box"><div class="trophy">🏆</div><h1>Quest complete!</h1><p class="sub" style="margin:8px 0 16px">You finished all '+total+' quests today, '+esc(d.kid_name)+'. Amazing!</p><button id="bq-yay" style="width:100%">Yay! 🎉</button></div></div>';
+    render(h); state.entered=true;
+    // animate ring from last value to new
+    var rc=document.getElementById("bq-ring"); if(rc){ requestAnimationFrame(function(){ rc.style.strokeDashoffset=rc.dataset.to; }); }
+    state.lastP = total? n/total : 0;
+    var popped=state.pop; state.pop=null;
+    if(state.celebrate){ document.getElementById("bq-yay").onclick=function(){state.celebrate=false;kid();}; document.getElementById("bq-yay").focus(); }
+    document.getElementById("bq-av").onclick=function(){ state.avatar=(state.avatar+1)%AVATARS.length; store("bq_avatar",String(state.avatar)); kid(); };
+    el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){ state.open = state.open===b.dataset.open?null:b.dataset.open; kid(); }});
     el.querySelectorAll("[data-write]").forEach(function(b){b.onclick=function(){state.writing=b.dataset.write;kid();var ta=document.getElementById("bq-n-"+state.writing);if(ta)ta.focus();}});
     el.querySelectorAll("input[data-photo]").forEach(function(inp){inp.onchange=function(){
       var file=inp.files&&inp.files[0], id=inp.dataset.photo; if(!file) return;
       state.uploading=id; kid();
       shrink(file).then(function(data){return rpc("bq_kid_photo",{p_code:state.code,p_task:id,p_date:today(),p_data:data});})
-        .then(function(){state.uploading=null;refreshKid();})
+        .then(function(){state.uploading=null; markedDone(id); refreshKid();})
         .catch(function(err){state.uploading=null;kid();alert("Could not add photo: "+err.message);});
     }});
     el.querySelectorAll("[data-rmphoto]").forEach(function(b){b.onclick=function(){ if(!confirm("Remove this photo?")) return;
@@ -118,15 +195,45 @@
     el.querySelectorAll("[data-cancel]").forEach(function(b){b.onclick=function(){state.writing=null;kid();}});
     el.querySelectorAll("form[data-note]").forEach(function(f){f.onsubmit=function(e){e.preventDefault();
       var id=f.dataset.note, txt=f.querySelector("textarea").value, btn=f.querySelector("button"); btn.disabled=true; btn.textContent="Saving…";
-      rpc("bq_kid_note",{p_code:state.code,p_task:id,p_date:today(),p_note:txt}).then(function(){state.writing=null;refreshKid();})
+      rpc("bq_kid_note",{p_code:state.code,p_task:id,p_date:today(),p_note:txt}).then(function(){state.writing=null; markedDone(id); refreshKid();})
         .catch(function(err){btn.disabled=false;btn.textContent="Save ⭐";alert("Could not save: "+err.message)});}});
     el.querySelectorAll(".tick").forEach(function(b){b.onclick=function(){
       var t=d.tasks.filter(function(x){return x.id===b.dataset.id})[0];
-      if(t.done && t.note && !confirm("Untick this task? What you wrote for it will also be removed.")) return;
-      t.done=!t.done; if(!t.done) t.note=null; kid();
+      if(t.done && (t.note||t.photo) && !confirm("Untick this quest? Your story and photo for it will also be removed.")) return;
+      t.done=!t.done; if(!t.done){t.note=null;t.photo=null;}
+      if(t.done){ burstFrom(b); state.pop=t.id; buzz(); }
+      var nowAll = d.tasks.every(function(x){return x.done});
+      if(t.done && nowAll){ state.celebrate=true; setTimeout(function(){confetti(160)},150); }
+      kid();
       rpc("bq_kid_mark",{p_code:state.code,p_task:t.id,p_date:today(),p_done:t.done}).then(refreshKid).catch(function(e){t.done=!t.done;kid();alert("Could not save: "+e.message)});
     }});
     document.getElementById("bq-out").onclick=logout;
+  }
+  function markedDone(id){
+    var t=state.data.tasks.filter(function(x){return x.id===id})[0];
+    if(t && !t.done){ t.done=true; state.pop=id; buzz(); confetti(60);
+      if(state.data.tasks.every(function(x){return x.done})){ state.celebrate=true; setTimeout(function(){confetti(160)},150); } }
+  }
+  function buzz(){ try{ if(navigator.vibrate) navigator.vibrate(35); }catch(e){} }
+  function reduced(){ try{ return window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
+  function burstFrom(btn){ var r=btn.getBoundingClientRect(); confetti(50, (r.left+r.width/2)/innerWidth, (r.top+r.height/2)/innerHeight); }
+  function confetti(count, ox, oy){
+    if(reduced()) return;
+    var cv=document.createElement("canvas"); cv.className="confetti"; cv.setAttribute("aria-hidden","true"); document.getElementById("bq").appendChild(cv);
+    var dpr=window.devicePixelRatio||1, W=cv.width=innerWidth*dpr, H=cv.height=innerHeight*dpr, ctx=cv.getContext("2d");
+    var cols=["#6a4cff","#ff5d8f","#ffd43b","#12b886","#1c7ed6","#f76707"], ps=[];
+    var x0=(ox==null?.5:ox)*W, y0=(oy==null?.35:oy)*H;
+    for(var i=0;i<count;i++){ var a=Math.random()*Math.PI*2, sp=(ox==null?8:5)+Math.random()*8;
+      ps.push({x:x0,y:y0,vx:Math.cos(a)*sp*dpr,vy:(Math.sin(a)*sp-6)*dpr,s:(5+Math.random()*6)*dpr,c:cols[i%cols.length],r:Math.random()*6,vr:(Math.random()-.5)*.4,star:Math.random()<.35}); }
+    var t0=performance.now();
+    (function frame(now){
+      var el2=now-t0; ctx.clearRect(0,0,W,H);
+      ps.forEach(function(p){ p.vy+=.35*dpr; p.vx*=.99; p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+        ctx.save(); ctx.translate(p.x,p.y); ctx.rotate(p.r); ctx.fillStyle=p.c; ctx.globalAlpha=Math.max(0,1-el2/1800);
+        if(p.star){ ctx.font=(p.s*2.2)+"px sans-serif"; ctx.fillText("⭐",-p.s,p.s); } else ctx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);
+        ctx.restore(); });
+      if(el2<1800) requestAnimationFrame(frame); else cv.remove();
+    })(t0);
   }
   // Make the photo small (max 1000px, JPEG) so it uploads fast and stays light.
   function shrink(file){
@@ -145,6 +252,14 @@
     });
   }
   function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();});}
+  function weekView(week){
+    var streak=0; (week||[]).slice().reverse().every(function(w,i){ if(w.stars>0){streak++;return true;} return i===0; });
+    var tot=(week||[]).reduce(function(a,w){return a+w.stars},0);
+    var h='<div class="row"><div class="grow"><b style="font-size:17px">Your week</b><div class="sub" style="margin:0">'+tot+' stars in 7 days</div></div><div class="streak"><span class="bigstat">🔥 '+streak+'</span><span class="sub" style="margin:0">day<br>streak</span></div></div><div class="week">';
+    (week||[]).forEach(function(w,i){var dt=new Date(w.day+"T00:00:00"), isT=i===week.length-1;
+      h+='<div class="day"><div class="dot'+(w.stars?' got':'')+(isT?' today':'')+'" title="'+w.stars+' stars">'+(w.stars?w.stars:'·')+'</div>'+(isT?'Today':DAYS[dt.getDay()].slice(0,3))+'</div>';});
+    return h+'</div>';
+  }
   function weekBars(week,max){
     var h='<div class="week">';
     (week||[]).forEach(function(w){var p=Math.min(100,Math.round(w.stars/Math.max(max,1)*100));var dt=new Date(w.day+"T00:00:00");
