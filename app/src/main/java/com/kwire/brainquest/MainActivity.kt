@@ -6,6 +6,10 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
 import android.provider.MediaStore
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.webkit.JavascriptInterface
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -15,6 +19,7 @@ import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.webkit.WebViewAssetLoader
@@ -39,6 +44,24 @@ class MainActivity : AppCompatActivity() {
         cb.onReceiveValue(if (uri != null) arrayOf(uri) else null)
     }
 
+    private val askNotify = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
+    /** Lets the app screen tell Android which code is signed in, so the 8 PM bell can check. */
+    inner class Bridge {
+        @JavascriptInterface
+        fun setCode(code: String?) {
+            Store.setCode(applicationContext, code?.trim()?.uppercase())
+            Scheduler.schedule(applicationContext)
+        }
+
+        @JavascriptInterface
+        fun recheck() {
+            if (BuzzerService.ringing) {
+                startService(Intent(applicationContext, BuzzerService::class.java).setAction(BuzzerService.ACTION_RECHECK))
+            }
+        }
+    }
+
     private val assetLoader by lazy {
         WebViewAssetLoader.Builder()
             .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
@@ -59,6 +82,14 @@ class MainActivity : AppCompatActivity() {
             allowFileAccess = false
             allowContentAccess = true
             textZoom = 100
+        }
+
+        web.addJavascriptInterface(Bridge(), "BQNative")
+        BuzzerService.ensureChannel(this)
+        Scheduler.schedule(this)
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            askNotify.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
 
         web.webViewClient = object : WebViewClient() {

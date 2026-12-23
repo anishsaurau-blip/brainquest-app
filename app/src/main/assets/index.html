@@ -123,11 +123,12 @@
   }
   function open(code){
     render('<p class="sub center">Loading…</p>');
-    rpc("bq_admin_get",{p_code:code}).then(function(d){state.code=code;state.mode="admin";state.data=d;store("bq_code",code);admin();})
-    .catch(function(){ return rpc("bq_kid_today",{p_code:code,p_date:today()}).then(function(d){state.code=code;state.mode="kid";state.data=d;store("bq_code",code);kid();}); })
+    rpc("bq_admin_get",{p_code:code}).then(function(d){state.code=code;state.mode="admin";state.data=d;store("bq_code",code);native("setCode",code);admin();})
+    .catch(function(){ return rpc("bq_kid_today",{p_code:code,p_date:today()}).then(function(d){state.code=code;state.mode="kid";state.data=d;store("bq_code",code);native("setCode",code);kid();}); })
     .catch(function(e){store("bq_code",null);login(/wrong/i.test(e.message)?"That code didn't work. Try again.":e.message);});
   }
-  function logout(){store("bq_code",null);state={code:null,tab:"progress"};login();}
+  function native(fn,arg){ try{ if(window.BQNative && BQNative[fn]) (arg===undefined?BQNative[fn]():BQNative[fn](arg)); }catch(e){} }
+  function logout(){native("setCode","");store("bq_code",null);state={code:null,tab:"progress"};login();}
 
   var AVATARS=["🦊","🚀","🦖","🐼","🦁","🐯","🐸","🦄","🐙","🤖"];
   var CHEERS0=["Let's go, champ! Pick your first quest 💪","A new day, a new adventure! 🌈","Ready to power up your brain? ⚡"];
@@ -251,7 +252,7 @@
       img.src=url;
     });
   }
-  function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();});}
+  function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();native("recheck");});}
   function weekView(week){
     var streak=0; (week||[]).slice().reverse().every(function(w,i){ if(w.stars>0){streak++;return true;} return i===0; });
     var tot=(week||[]).reduce(function(a,w){return a+w.stars},0);
@@ -293,6 +294,7 @@
       days.push({day:k,stars:byDay[k]||0}); if(counting){ if(byDay[k]) streak++; else if(i>0) counting=false; }}
     var week=days.slice(0,7).reverse(), wk=week.reduce(function(a,b){return a+b.stars},0);
     var h='<div class="card"><div class="row"><div class="grow"><b>This week</b><div class="stars">⭐ '+wk+'</div></div><div class="center"><b>Streak</b><div class="stars">🔥 '+streak+'</div></div></div>'+weekBars(week,5)+'</div>';
+    if(window.BQNative) h+='<div class="card"><b>🔔 8 PM bell</b><p class="sub" style="margin:4px 0 0">At 8 PM, if today\'s quests are not all done, the bell rings on every phone with this app. Only the parent code stops it (or it stops by itself when all quests are done, or after 30 minutes).</p></div>';
     h+='<div class="card"><b>Last 30 days by subject</b>';
     SUBJ.forEach(function(s){var c=bySubj[s]||0;h+='<div class="tl"><span class="tag '+cls(s)+'">'+ICON[s]+' '+s+'</span><span class="t"></span><b>'+c+'</b></div>';});
     h+='</div><div class="card"><b>Recently completed</b>';

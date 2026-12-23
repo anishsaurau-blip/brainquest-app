@@ -24,7 +24,17 @@ jobs:
           gradle-version: '8.14.3'
 
       - name: Build the app
-        run: gradle --no-daemon assembleRelease
+        run: gradle --no-daemon assembleRelease 2>&1 | tee build.log; exit ${PIPESTATUS[0]}
+        shell: bash
+
+      - name: Save the error log to the build-logs branch
+        if: failure()
+        run: |
+          mkdir logs && tail -200 build.log > logs/build.log
+          cd logs && git init -q && git checkout -q -b build-logs
+          git -c user.name=ci -c user.email=ci@example.com add -A
+          git -c user.name=ci -c user.email=ci@example.com commit -qm "Failed build $GITHUB_SHA"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/$GITHUB_REPOSITORY" build-logs
 
       - name: Check the APK
         run: |
