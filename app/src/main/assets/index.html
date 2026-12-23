@@ -306,13 +306,24 @@
     var h='<div class="card"><form id="bq-name" class="row"><div class="grow"><label for="bq-kn">Child\'s name</label><input id="bq-kn" value="'+esc(d.kid_name)+'" maxlength="40"></div><button class="sm" style="margin-top:22px">Save</button></form></div>';
     h+='<p><button id="bq-add" style="width:100%">+ Add a new task</button></p>';
     if(state.edit) h+=editForm(state.edit);
-    var groups=[null,1,2,3,4,5,6,0];
-    groups.forEach(function(w){
-      var list=d.tasks.filter(function(t){return t.weekday===w}); if(!list.length) return;
-      h+='<div class="wd">'+(w===null?"Every day":DAYS[w])+'</div><div class="card" style="padding:6px 14px">';
-      list.forEach(function(t){h+='<div class="tl'+(t.active?'':' off')+'"><span class="tag '+cls(t.subject)+'">'+ICON[t.subject]+'</span><span class="t">'+esc(t.title)+(t.active?'':' (paused)')+'</span><button class="ghost sm" data-edit="'+t.id+'">Edit</button></div>';});
+    function row(t){return '<div class="tl'+(t.active?'':' off')+'"><span class="tag '+cls(t.subject)+'">'+ICON[t.subject]+'</span><span class="t">'+esc(t.title)+(t.active?'':' (paused)')+'</span><button class="ghost sm" data-edit="'+t.id+'">Edit</button></div>';}
+    var dates=[]; d.tasks.forEach(function(t){ if(t.for_date && dates.indexOf(t.for_date)<0) dates.push(t.for_date); });
+    if(dates.length) h+='<div class="msg">✨ New quests are added automatically every Sunday evening, with fresh topics. They never repeat.</div>';
+    dates.forEach(function(dt){
+      var x=new Date(dt+"T00:00:00"), lbl=DAYS[x.getDay()]+", "+x.getDate()+" "+["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][x.getMonth()]+(dt===today()?" (today)":"");
+      h+='<div class="wd">'+lbl+'</div><div class="card" style="padding:6px 14px">';
+      d.tasks.filter(function(t){return t.for_date===dt}).forEach(function(t){h+=row(t)});
       h+='</div>';
     });
+    var weekly=d.tasks.filter(function(t){return !t.for_date});
+    if(weekly.length){
+      h+='<details class="card" style="padding:10px 14px"><summary style="cursor:pointer;font-weight:800">Backup weekly tasks ('+weekly.length+')</summary><p class="sub" style="margin:6px 0">Used only on a day that has no new quests.</p>';
+      [null,1,2,3,4,5,6,0].forEach(function(w){
+        var list=weekly.filter(function(t){return t.weekday===w}); if(!list.length) return;
+        h+='<div class="wd" style="margin-top:10px">'+(w===null?"Every day":DAYS[w])+'</div>'; list.forEach(function(t){h+=row(t)});
+      });
+      h+='</details>';
+    }
     return h;
   }
   function editForm(t){
@@ -320,7 +331,8 @@
     var wd=t.weekday===null||t.weekday===undefined?"":t.weekday;
     return '<div class="card"><form id="bq-edit"><b>'+(t.id?"Edit task":"New task")+'</b>'+
       '<label for="bq-s">Subject</label><select id="bq-s">'+SUBJ.map(function(s){return opt(s,ICON[s]+" "+s,t.subject||"Maths")}).join("")+'</select>'+
-      '<label for="bq-w">Day</label><select id="bq-w">'+opt("","Every day",wd)+[1,2,3,4,5,6,0].map(function(i){return opt(i,DAYS[i],wd)}).join("")+'</select>'+
+      '<label for="bq-fd">Date (for a one-day quest)</label><input type="date" id="bq-fd" value="'+esc(t.for_date||"")+'">'+
+      '<label for="bq-w">Or repeat every week on</label><select id="bq-w">'+opt("","Every day",wd)+[1,2,3,4,5,6,0].map(function(i){return opt(i,DAYS[i],wd)}).join("")+'</select>'+
       '<label for="bq-t">Task</label><input id="bq-t" required maxlength="200" value="'+esc(t.title)+'">'+
       '<label for="bq-dt">How to do it</label><textarea id="bq-dt" rows="3" maxlength="1000">'+esc(t.details)+'</textarea>'+
       '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="bq-a" style="width:auto"'+(t.needs_adult?' checked':'')+'> Needs an adult</label>'+
@@ -330,7 +342,7 @@
   }
   function reloadAdmin(msg){return rpc("bq_admin_get",{p_code:state.code}).then(function(d){state.data=d;state.msg=msg;admin();});}
   function wireTasks(){
-    document.getElementById("bq-add").onclick=function(){state.edit={subject:"Maths",weekday:null,title:"",details:"",active:true};admin();};
+    document.getElementById("bq-add").onclick=function(){state.edit={subject:"Maths",weekday:null,for_date:today(),title:"",details:"",active:true};admin();};
     el.querySelectorAll("[data-edit]").forEach(function(b){b.onclick=function(){state.edit=state.data.tasks.filter(function(t){return t.id===b.dataset.edit})[0];admin();window.scrollTo&&window.scrollTo(0,0);}});
     document.getElementById("bq-name").onsubmit=function(e){e.preventDefault();rpc("bq_admin_set_name",{p_code:state.code,p_name:document.getElementById("bq-kn").value}).then(function(){reloadAdmin("Name saved.")}).catch(function(e){alert(e.message)});};
     var f=document.getElementById("bq-edit"); if(!f) return;
@@ -340,7 +352,7 @@
       rpc("bq_admin_delete_task",{p_code:state.code,p_id:state.edit.id}).then(function(){state.edit=null;reloadAdmin("Task deleted.")}).catch(function(e){alert(e.message)}); };
     f.onsubmit=function(e){e.preventDefault();var w=document.getElementById("bq-w").value;
       rpc("bq_admin_save_task",{p_code:state.code,p_id:state.edit.id||null,p_weekday:w===""?null:Number(w),p_subject:document.getElementById("bq-s").value,
-        p_title:document.getElementById("bq-t").value,p_details:document.getElementById("bq-dt").value,p_needs_adult:document.getElementById("bq-a").checked,p_active:document.getElementById("bq-ac").checked})
+        p_title:document.getElementById("bq-t").value,p_details:document.getElementById("bq-dt").value,p_needs_adult:document.getElementById("bq-a").checked,p_active:document.getElementById("bq-ac").checked,p_for_date:document.getElementById("bq-fd").value||null})
       .then(function(){state.edit=null;reloadAdmin("Task saved.")}).catch(function(e){alert(e.message)});};
   }
   var saved=store("bq_code"); if(saved) open(saved); else login();
