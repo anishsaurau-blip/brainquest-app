@@ -55,6 +55,7 @@
 #bq .note{margin-top:10px}#bq .note textarea{min-height:100px;font-size:16px}
 #bq .mynote{margin-top:8px;padding:10px 12px;border-radius:14px;background:#f3efff;font-size:15px;white-space:pre-wrap;color:var(--ink);border-left:5px solid var(--accent)}
 #bq .photo{display:block;margin-top:8px;max-width:100%;max-height:260px;border-radius:16px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.12)}
+#bq .gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:8px}#bq .gallery .ph{position:relative}#bq .gallery img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.12);display:block;cursor:zoom-in}#bq .gallery .x{position:absolute;top:-6px;right:-6px;width:28px;height:28px;border-radius:50%;padding:0;font-size:14px;background:#d6336c;box-shadow:none;border:2px solid #fff}#bq .viewer{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:80;display:grid;place-items:center;padding:16px}#bq .viewer img{max-width:100%;max-height:90vh;border-radius:12px}
 #bq .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 #bq .chip{display:inline-flex;align-items:center;gap:6px;background:#f3efff;color:var(--accent);border:2px solid #e2dbff;border-radius:999px;padding:6px 12px;font-weight:800;font-size:14px;cursor:pointer;box-shadow:none;margin:0}
 #bq .chip.red{background:#fff0f3;color:#d6336c;border-color:#ffd6e0}
@@ -186,17 +187,17 @@
         '<div class="grow"><div class="qn">Quest '+(i+1)+' · <span style="color:var(--'+c+')">'+esc(t.subject)+'</span></div><h3>'+esc(t.title)+'</h3>'+
         '<button class="openbtn" data-open="'+t.id+'" aria-expanded="'+open+'">'+(open?'Hide ▲':'How to do it ▼')+'</button></div>'+
         '<button class="tick'+(t.done?' on':'')+(state.pop===t.id?' pop':'')+'" data-id="'+t.id+'" aria-pressed="'+t.done+'" aria-label="Mark '+esc(t.title)+' as '+(t.done?'not done':'done')+'">'+(t.done?'★':'✓')+'</button></div>';
-      if(open || state.writing===t.id || t.note || t.photo || state.uploading===t.id){
+      var phs=t.photos||[];
+      if(open || state.writing===t.id || t.note || phs.length || state.uploading===t.id){
         h+='<div class="more">'+(open?'<p>'+esc(t.details)+'</p>'+(t.needs_adult?'<div class="adult">👨‍👩‍👧 Do this with an adult</div>':''):'');
         if(state.writing===t.id){
           h+='<form class="note" data-note="'+t.id+'"><label for="bq-n-'+t.id+'">What did you do? What did you learn?</label><textarea id="bq-n-'+t.id+'" maxlength="3000">'+esc(t.note)+'</textarea><div class="row" style="margin-top:8px"><button class="sm">Save ⭐</button><button type="button" class="ghost sm" data-cancel="1">Cancel</button></div></form>';
         } else {
           h+=(t.note?'<div class="mynote">'+esc(t.note)+'</div>':'')+
-            (t.photo?'<img class="photo" src="'+t.photo+'" alt="Photo for '+esc(t.title)+'">':'')+
+            (phs.length?'<div class="gallery">'+phs.map(function(ph,k){return '<div class="ph"><img src="'+ph.data+'" alt="Photo '+(k+1)+' for '+esc(t.title)+'" data-view="1"><button class="x" data-rmphoto="'+ph.id+'" aria-label="Remove photo '+(k+1)+'">✖</button></div>'}).join('')+'</div>':'')+
             (state.uploading===t.id?'<p class="sub" style="margin:6px 0 0">📤 Uploading photo…</p>':'');
-          if(open || t.note || t.photo) h+='<div class="acts"><button class="chip" data-write="'+t.id+'">✏️ '+(t.note?'Edit my story':'Write about it')+'</button>'+
-            '<label class="chip">📷 '+(t.photo?'Change photo':'Add photo')+'<input type="file" accept="image/*" data-photo="'+t.id+'" style="position:absolute;opacity:0;width:1px;height:1px"></label>'+
-            (t.photo?'<button class="chip red" data-rmphoto="'+t.id+'">✖ Remove photo</button>':'')+'</div>';
+          if(open || t.note || phs.length) h+='<div class="acts"><button class="chip" data-write="'+t.id+'">✏️ '+(t.note?'Edit my story':'Write about it')+'</button>'+
+            (phs.length<5?'<label class="chip">📷 '+(phs.length?'Add more photos ('+phs.length+'/5)':'Add photos')+'<input type="file" accept="image/*" multiple data-photo="'+t.id+'" style="position:absolute;opacity:0;width:1px;height:1px"></label>':'<span class="sub" style="margin:0;align-self:center">5 photos added (max)</span>')+'</div>';
         }
         h+='</div>';
       }
@@ -216,14 +217,17 @@
     el.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){ state.open = state.open===b.dataset.open?null:b.dataset.open; kid(); }});
     el.querySelectorAll("[data-write]").forEach(function(b){b.onclick=function(){state.writing=b.dataset.write;kid();var ta=document.getElementById("bq-n-"+state.writing);if(ta)ta.focus();}});
     el.querySelectorAll("input[data-photo]").forEach(function(inp){inp.onchange=function(){
-      var file=inp.files&&inp.files[0], id=inp.dataset.photo; if(!file) return;
+      var id=inp.dataset.photo, t=d.tasks.filter(function(x){return x.id===id})[0];
+      var list=Array.prototype.slice.call(inp.files||[]), room=5-((t&&t.photos)||[]).length; if(!list.length) return;
+      if(list.length>room){ alert("Only "+room+" more photo"+(room===1?"":"s")+" can be added to this quest. The first "+room+" will be used."); list=list.slice(0,room); }
       state.uploading=id; kid();
-      shrink(file).then(function(data){return rpc("bq_kid_photo",{p_code:state.code,p_task:id,p_date:today(),p_data:data});})
+      list.reduce(function(chain,file){ return chain.then(function(){ return shrink(file).then(function(data){return rpc("bq_kid_photo",{p_code:state.code,p_task:id,p_date:today(),p_data:data});}); }); }, Promise.resolve())
         .then(function(){state.uploading=null; markedDone(id); refreshKid();})
-        .catch(function(err){state.uploading=null;kid();alert("Could not add photo: "+err.message);});
+        .catch(function(err){state.uploading=null;refreshKid();alert("Could not add photo: "+err.message);});
     }});
     el.querySelectorAll("[data-rmphoto]").forEach(function(b){b.onclick=function(){ if(!confirm("Remove this photo?")) return;
-      rpc("bq_kid_photo",{p_code:state.code,p_task:b.dataset.rmphoto,p_date:today(),p_data:""}).then(refreshKid).catch(function(err){alert(err.message)});}});
+      rpc("bq_kid_photo_delete",{p_code:state.code,p_photo:b.dataset.rmphoto}).then(refreshKid).catch(function(err){alert(err.message)});}});
+    el.querySelectorAll("img[data-view]").forEach(function(im){im.onclick=function(){viewPhoto(im.src)}});
     el.querySelectorAll("[data-cancel]").forEach(function(b){b.onclick=function(){state.writing=null;kid();}});
     el.querySelectorAll("form[data-note]").forEach(function(f){f.onsubmit=function(e){e.preventDefault();
       var id=f.dataset.note, txt=f.querySelector("textarea").value, btn=f.querySelector("button"); btn.disabled=true; btn.textContent="Saving…";
@@ -231,8 +235,8 @@
         .catch(function(err){btn.disabled=false;btn.textContent="Save ⭐";alert("Could not save: "+err.message)});}});
     el.querySelectorAll(".tick").forEach(function(b){b.onclick=function(){
       var t=d.tasks.filter(function(x){return x.id===b.dataset.id})[0];
-      if(t.done && (t.note||t.photo) && !confirm("Untick this quest? Your story and photo for it will also be removed.")) return;
-      t.done=!t.done; if(!t.done){t.note=null;t.photo=null;}
+      if(t.done && (t.note||(t.photos&&t.photos.length)) && !confirm("Untick this quest? Your story and photos for it will also be removed.")) return;
+      t.done=!t.done; if(!t.done){t.note=null;t.photos=[];}
       if(t.done){ burstFrom(b); state.pop=t.id; buzz(); var rr=b.getBoundingClientRect(); state.lastTick={x:rr.left+rr.width/2,y:rr.top}; }
       var nowAll = d.tasks.every(function(x){return x.done});
       if(t.done && nowAll){ state.celebrate=true; setTimeout(function(){confetti(160)},150); }
@@ -305,6 +309,7 @@
       if(state.mode==="kid") kid();
     }).catch(function(){});
   }
+  function viewPhoto(src){ var v=document.createElement("div"); v.className="viewer"; v.setAttribute("role","dialog"); v.setAttribute("aria-label","Photo"); v.innerHTML='<img alt="Photo" src="'+src+'">'; v.onclick=function(){v.remove()}; document.getElementById("bq").appendChild(v); }
   function toast(t){ var x=document.createElement("div"); x.className="toast"; x.setAttribute("role","status"); x.textContent=t; document.getElementById("bq").appendChild(x); setTimeout(function(){x.remove()},3200); }
   function plus(t,pt){ var x=document.createElement("div"); x.className="plus"; x.textContent=t; x.style.left=(pt.x-14)+"px"; x.style.top=(pt.y-20)+"px"; document.getElementById("bq").appendChild(x); setTimeout(function(){x.remove()},1100); }
   function gameCards(){
@@ -366,9 +371,11 @@
     }});
     el.querySelectorAll("[data-seephoto]").forEach(function(b){b.onclick=function(){
       var parts=b.dataset.seephoto.split("|"), box=b.parentNode; b.textContent="Loading…";
-      rpc("bq_admin_photo",{p_code:state.code,p_task:parts[0],p_date:parts[1]}).then(function(data){
-        box.innerHTML=data?'<img class="photo" alt="Task photo" src="'+data+'">':'<span class="sub">Photo was removed.</span>';
-      }).catch(function(err){b.textContent="📷 See photo";alert(err.message)});
+      rpc("bq_admin_photo",{p_code:state.code,p_task:parts[0],p_date:parts[1]}).then(function(list){
+        if(typeof list==="string") list=[list];
+        box.innerHTML=(list&&list.length)?'<div class="gallery">'+list.map(function(src,k){return '<div class="ph"><img alt="Task photo '+(k+1)+'" src="'+src+'" data-view="1"></div>'}).join('')+'</div>':'<span class="sub">Photos were removed.</span>';
+        box.querySelectorAll("img[data-view]").forEach(function(im){im.onclick=function(){viewPhoto(im.src)}});
+      }).catch(function(err){b.textContent="📷 See photos";alert(err.message)});
     }});
   }
   function loadAdminGame(){ return rpc("bq_admin_game",{p_code:state.code}).then(function(g){state.agame=g; if(state.mode==="admin") admin();}).catch(function(){}); }
@@ -435,7 +442,7 @@
     SUBJ.forEach(function(s){var c=bySubj[s]||0;h+='<div class="tl"><span class="tag '+cls(s)+'">'+ICON[s]+' '+s+'</span><span class="t"></span><b>'+c+'</b></div>';});
     h+='</div><div class="card"><b>Recently completed</b>';
     if(!d.done.length) h+='<p class="sub">Nothing completed yet.</p>';
-    d.done.slice(0,25).forEach(function(x){h+='<div class="tl" style="flex-wrap:wrap"><span class="t"><span class="tag '+cls(x.subject)+'">'+ICON[x.subject]+'</span> <b>'+esc(x.title)+'</b>'+(x.details?'<span class="det">'+esc(x.details)+'</span>':'')+'</span><span class="sub" style="margin:0">'+x.day.slice(8)+'/'+x.day.slice(5,7)+'</span>'+(x.note?'<div class="mynote" style="width:100%">✏️ '+esc(x.note)+'</div>':'')+(x.has_photo?'<div style="width:100%" data-ph="'+x.task_id+'|'+x.day+'"><button class="chip" data-seephoto="'+x.task_id+'|'+x.day+'">📷 See photo</button></div>':'')+'</div>';});
+    d.done.slice(0,25).forEach(function(x){h+='<div class="tl" style="flex-wrap:wrap"><span class="t"><span class="tag '+cls(x.subject)+'">'+ICON[x.subject]+'</span> <b>'+esc(x.title)+'</b>'+(x.details?'<span class="det">'+esc(x.details)+'</span>':'')+'</span><span class="sub" style="margin:0">'+x.day.slice(8)+'/'+x.day.slice(5,7)+'</span>'+(x.note?'<div class="mynote" style="width:100%">✏️ '+esc(x.note)+'</div>':'')+(x.has_photo?'<div style="width:100%" data-ph="'+x.task_id+'|'+x.day+'"><button class="chip" data-seephoto="'+x.task_id+'|'+x.day+'">📷 See photo'+((x.photos||1)>1?'s ('+x.photos+')':'')+'</button></div>':'')+'</div>';});
     return h+'</div>';
   }
   function tasksView(d){
