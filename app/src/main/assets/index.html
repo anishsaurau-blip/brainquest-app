@@ -63,6 +63,7 @@
 #bq .bigstat{font-size:30px;font-weight:800;line-height:1}
 #bq .bar{height:60px;border-radius:10px;background:#f1edfb;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}#bq .bar i{display:block;width:100%;background:linear-gradient(#ffcf4d,#ff9f1c)}
 #bq .stars{font-size:30px;font-weight:800}
+#bq .det{display:block;font-size:14px;color:#4a4670;line-height:1.45;margin-top:2px;font-weight:500}
 /* misc */
 #bq .tabs{display:flex;gap:8px;margin:12px 0 4px}#bq .tabs button{flex:1}
 #bq .msg{padding:10px 12px;border-radius:14px;background:#fff3d6;font-size:14px;margin:8px 0}
@@ -299,14 +300,14 @@
     SUBJ.forEach(function(s){var c=bySubj[s]||0;h+='<div class="tl"><span class="tag '+cls(s)+'">'+ICON[s]+' '+s+'</span><span class="t"></span><b>'+c+'</b></div>';});
     h+='</div><div class="card"><b>Recently completed</b>';
     if(!d.done.length) h+='<p class="sub">Nothing completed yet.</p>';
-    d.done.slice(0,25).forEach(function(x){h+='<div class="tl" style="flex-wrap:wrap"><span class="t"><span class="tag '+cls(x.subject)+'">'+ICON[x.subject]+'</span> '+esc(x.title)+'</span><span class="sub" style="margin:0">'+x.day.slice(8)+'/'+x.day.slice(5,7)+'</span>'+(x.note?'<div class="mynote" style="width:100%">✏️ '+esc(x.note)+'</div>':'')+(x.has_photo?'<div style="width:100%" data-ph="'+x.task_id+'|'+x.day+'"><button class="linkbtn" data-seephoto="'+x.task_id+'|'+x.day+'">📷 See photo</button></div>':'')+'</div>';});
+    d.done.slice(0,25).forEach(function(x){h+='<div class="tl" style="flex-wrap:wrap"><span class="t"><span class="tag '+cls(x.subject)+'">'+ICON[x.subject]+'</span> <b>'+esc(x.title)+'</b>'+(x.details?'<span class="det">'+esc(x.details)+'</span>':'')+'</span><span class="sub" style="margin:0">'+x.day.slice(8)+'/'+x.day.slice(5,7)+'</span>'+(x.note?'<div class="mynote" style="width:100%">✏️ '+esc(x.note)+'</div>':'')+(x.has_photo?'<div style="width:100%" data-ph="'+x.task_id+'|'+x.day+'"><button class="chip" data-seephoto="'+x.task_id+'|'+x.day+'">📷 See photo</button></div>':'')+'</div>';});
     return h+'</div>';
   }
   function tasksView(d){
     var h='<div class="card"><form id="bq-name" class="row"><div class="grow"><label for="bq-kn">Child\'s name</label><input id="bq-kn" value="'+esc(d.kid_name)+'" maxlength="40"></div><button class="sm" style="margin-top:22px">Save</button></form></div>';
     h+='<p><button id="bq-add" style="width:100%">+ Add a new task</button></p>';
     if(state.edit) h+=editForm(state.edit);
-    function row(t){return '<div class="tl'+(t.active?'':' off')+'"><span class="tag '+cls(t.subject)+'">'+ICON[t.subject]+'</span><span class="t">'+esc(t.title)+(t.active?'':' (paused)')+'</span><button class="ghost sm" data-edit="'+t.id+'">Edit</button></div>';}
+    function row(t){return '<div class="tl'+(t.active?'':' off')+'" style="align-items:flex-start"><span class="tag '+cls(t.subject)+'" style="margin-top:3px">'+ICON[t.subject]+'</span><span class="t"><b>'+esc(t.title)+'</b>'+(t.active?'':' (paused)')+'<span class="det">'+esc(t.details||'')+'</span>'+(t.needs_adult?'<span class="det" style="color:#a35a00;font-weight:700">👨‍👩‍👧 With an adult</span>':'')+'</span><button class="ghost sm" data-edit="'+t.id+'">Edit</button></div>';}
     var dates=[]; d.tasks.forEach(function(t){ if(t.for_date && dates.indexOf(t.for_date)<0) dates.push(t.for_date); });
     if(dates.length) h+='<div class="msg">✨ New quests are added automatically every Sunday evening, with fresh topics. They never repeat.</div>';
     dates.forEach(function(dt){
