@@ -1,4 +1,9 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Ayush Quest</title><style>html,body{margin:0;background:#f7f3ff}</style></head><body>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>Ayush Quest</title>
+<link rel="manifest" href="/ayushquest-manifest.json"><link rel="apple-touch-icon" href="/aq-apple-touch.png"><link rel="icon" type="image/png" href="/aq-icon-192.png">
+<meta name="theme-color" content="#6a4cff"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Ayush Quest">
+<style>html,body{margin:0;background:#f7f3ff}</style>
+<script>if("serviceWorker" in navigator && location.hostname!=="appassets.androidplatform.net"){addEventListener("load",function(){navigator.serviceWorker.register("/aq-sw.js",{scope:"/brainquest"}).catch(function(){});});}</script>
+</head><body>
 <div id="bq">
 <style>
 @import url("https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap");
@@ -64,6 +69,30 @@
 #bq .bar{height:60px;border-radius:10px;background:#f1edfb;display:flex;align-items:flex-end;overflow:hidden;margin-bottom:4px}#bq .bar i{display:block;width:100%;background:linear-gradient(#ffcf4d,#ff9f1c)}
 #bq .stars{font-size:30px;font-weight:800}
 #bq .det{display:block;font-size:14px;color:#4a4670;line-height:1.45;margin-top:2px;font-weight:500}
+/* game */
+#bq .pts{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.2);border-radius:999px;padding:3px 10px;font-weight:800;font-size:14px;margin-top:6px}
+#bq .xp{height:12px;border-radius:999px;background:#ece7fb;overflow:hidden;margin:8px 0 4px}
+#bq .xp i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#6a4cff,#ff5d8f);transition:width .8s cubic-bezier(.2,.9,.3,1.1)}
+#bq .chest{display:flex;gap:14px;align-items:center}
+#bq .chest .box{font-size:52px;line-height:1;flex:none}
+#bq .badges{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px}
+#bq .badge{text-align:center;padding:10px 4px;border-radius:16px;background:#f6f3ff;font-size:12px;font-weight:700;color:var(--muted)}
+#bq .badge .e{font-size:28px;display:block;margin-bottom:2px}
+#bq .badge.no{opacity:.45;filter:grayscale(1)}
+#bq .badge.yes{background:linear-gradient(135deg,#fff6d8,#ffe7f0);color:var(--ink)}
+#bq .shop{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+#bq .shop .e{font-size:30px;width:44px;text-align:center}
+#bq .shop .t{flex:1;min-width:0;font-weight:700}
+#bq .cost{font-size:13px;color:var(--muted);font-weight:700}
+#bq .st{font-size:12px;font-weight:800;border-radius:999px;padding:2px 9px}
+#bq .st.pending{background:#fff3d6;color:#a35a00}#bq .st.approved{background:#d3f9d8;color:#2b8a3e}#bq .st.rejected{background:#ffe3e3;color:#c92a2a}
+#bq .toast{position:fixed;left:50%;top:18px;transform:translateX(-50%);background:#1d1b3a;color:#fff;padding:10px 16px;border-radius:999px;font-weight:800;z-index:70;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#bq .plus{position:fixed;z-index:65;font-weight:800;color:#f08c00;font-size:22px;pointer-events:none;text-shadow:0 2px 0 #fff}
+@media (prefers-reduced-motion:no-preference){
+  #bq .plus{animation:bqplus 1s ease-out forwards}
+  @keyframes bqplus{to{transform:translateY(-60px);opacity:0}}
+  #bq .chest .box.open{animation:bqwig .8s ease 2}
+}
 /* misc */
 #bq .tabs{display:flex;gap:8px;margin:12px 0 4px}#bq .tabs button{flex:1}
 #bq .msg{padding:10px 12px;border-radius:14px;background:#fff3d6;font-size:14px;margin:8px 0}
@@ -124,8 +153,8 @@
   }
   function open(code){
     render('<p class="sub center">Loading…</p>');
-    rpc("bq_admin_get",{p_code:code}).then(function(d){state.code=code;state.mode="admin";state.data=d;store("bq_code",code);native("setCode",code);admin();})
-    .catch(function(){ return rpc("bq_kid_today",{p_code:code,p_date:today()}).then(function(d){state.code=code;state.mode="kid";state.data=d;store("bq_code",code);native("setCode",code);kid();}); })
+    rpc("bq_admin_get",{p_code:code}).then(function(d){state.code=code;state.mode="admin";state.data=d;store("bq_code",code);native("setCode",code);admin();loadAdminGame();})
+    .catch(function(){ return rpc("bq_kid_today",{p_code:code,p_date:today()}).then(function(d){state.code=code;state.mode="kid";state.data=d;store("bq_code",code);native("setCode",code);kid();loadGame(false);}); })
     .catch(function(e){store("bq_code",null);login(/wrong/i.test(e.message)?"That code didn't work. Try again.":e.message);});
   }
   function native(fn,arg){ try{ if(window.BQNative && BQNative[fn]) (arg===undefined?BQNative[fn]():BQNative[fn](arg)); }catch(e){} }
@@ -147,7 +176,7 @@
     if(state.avatar==null){ var sa=store("bq_avatar"); state.avatar = sa!=null ? Number(sa) : Math.floor(Math.random()*AVATARS.length); }
     if(!state.cheer || state.cheerN!==n){ state.cheerN=n; state.cheer = total && n===total ? "🏆 All quests done! You're a super star, "+esc(d.kid_name)+"!" : n ? pick(CHEERS1)+' '+(total-n)+' left.' : pick(CHEERS0); }
     var h='<div class="hero"><button class="avatar float" id="bq-av" aria-label="Change my buddy">'+AVATARS[state.avatar]+'</button>'+
-      '<div class="grow"><h1>Hi '+esc(d.kid_name)+'!</h1><p class="sub">'+DAYS[new Date().getDay()]+' quests</p></div>'+ring(n,total)+'</div>';
+      '<div class="grow"><h1>Hi '+esc(d.kid_name)+'!</h1><p class="sub">'+DAYS[new Date().getDay()]+' quests</p>'+(state.game?'<span class="pts">💎 '+state.game.stats.points+' · Lv '+state.game.stats.level+'</span>':'')+'</div>'+ring(n,total)+'</div>';
     h+='<div class="cheer" aria-live="polite">'+state.cheer+'</div>';
     if(!total) h+='<div class="card center">No quests today. Enjoy your free day! 🎈</div>';
     d.tasks.forEach(function(t,i){
@@ -174,6 +203,7 @@
       h+='</div>';
     });
     h+='<div class="card">'+weekView(d.week, total||5)+'</div>';
+    h+=gameCards();
     h+='<p class="center"><button class="ghost sm" id="bq-out">Sign out</button></p>';
     if(state.celebrate) h+='<div class="celebrate" role="dialog" aria-modal="true" aria-label="All quests done"><div class="box"><div class="trophy">🏆</div><h1>Quest complete!</h1><p class="sub" style="margin:8px 0 16px">You finished all '+total+' quests today, '+esc(d.kid_name)+'. Amazing!</p><button id="bq-yay" style="width:100%">Yay! 🎉</button></div></div>';
     render(h); state.entered=true;
@@ -203,11 +233,17 @@
       var t=d.tasks.filter(function(x){return x.id===b.dataset.id})[0];
       if(t.done && (t.note||t.photo) && !confirm("Untick this quest? Your story and photo for it will also be removed.")) return;
       t.done=!t.done; if(!t.done){t.note=null;t.photo=null;}
-      if(t.done){ burstFrom(b); state.pop=t.id; buzz(); }
+      if(t.done){ burstFrom(b); state.pop=t.id; buzz(); var rr=b.getBoundingClientRect(); state.lastTick={x:rr.left+rr.width/2,y:rr.top}; }
       var nowAll = d.tasks.every(function(x){return x.done});
       if(t.done && nowAll){ state.celebrate=true; setTimeout(function(){confetti(160)},150); }
       kid();
       rpc("bq_kid_mark",{p_code:state.code,p_task:t.id,p_date:today(),p_done:t.done}).then(refreshKid).catch(function(e){t.done=!t.done;kid();alert("Could not save: "+e.message)});
+    }});
+    el.querySelectorAll("[data-redeem]").forEach(function(b){b.onclick=function(){
+      var r=state.game.rewards.filter(function(x){return x.id===b.dataset.redeem})[0];
+      if(!confirm("Spend "+r.cost+" points on \""+r.title+"\"? A parent will approve it.")) return;
+      b.disabled=true; rpc("bq_kid_redeem",{p_code:state.code,p_reward:r.id}).then(function(){toast("🎁 Request sent to your parent!");confetti(60);loadGame(false);})
+        .catch(function(e){b.disabled=false;alert(e.message)});
     }});
     document.getElementById("bq-out").onclick=logout;
   }
@@ -253,7 +289,48 @@
       img.src=url;
     });
   }
-  function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();native("recheck");});}
+  function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();native("recheck");loadGame(true);});}
+  // Points, levels, chest and rewards. Celebrates when something new is unlocked.
+  function loadGame(celebrate){
+    return rpc("bq_kid_game",{p_code:state.code}).then(function(g){
+      var old=state.game&&state.game.stats, st=g.stats; state.game=g;
+      if(celebrate && old){
+        var diff=st.points-old.points;
+        if(diff>0 && state.lastTick){ plus("+"+diff, state.lastTick); }
+        if(st.level>old.level){ toast("🆙 Level up! You are now a "+st.level_name+"!"); confetti(140); }
+        else if(st.week.won && !old.week.won){ toast("🎁 Weekly chest opened! +100 bonus points"); confetti(160); }
+        else { var nb=st.badges.filter(function(b,i){return b.got && !old.badges[i].got})[0]; if(nb){ toast(nb.emoji+" New badge: "+nb.name+"!"); confetti(80); } }
+      }
+      state.lastTick=null;
+      if(state.mode==="kid") kid();
+    }).catch(function(){});
+  }
+  function toast(t){ var x=document.createElement("div"); x.className="toast"; x.setAttribute("role","status"); x.textContent=t; document.getElementById("bq").appendChild(x); setTimeout(function(){x.remove()},3200); }
+  function plus(t,pt){ var x=document.createElement("div"); x.className="plus"; x.textContent=t; x.style.left=(pt.x-14)+"px"; x.style.top=(pt.y-20)+"px"; document.getElementById("bq").appendChild(x); setTimeout(function(){x.remove()},1100); }
+  function gameCards(){
+    var g=state.game; if(!g) return '<div class="card center sub">Loading your points…</div>';
+    var st=g.stats, w=st.week, h='';
+    var lvlPct = st.level_to ? Math.round((st.earned-st.level_from)/(st.level_to-st.level_from)*100) : 100;
+    h+='<div class="card"><div class="row"><div class="grow"><b style="font-size:17px">Level '+st.level+' · '+esc(st.level_name)+'</b><div class="sub" style="margin:0">'+(st.level_to? (st.level_to-st.earned)+' points to next level' : 'Top level reached! 👑')+'</div></div><div class="bigstat">💎 '+st.points+'</div></div>'+
+       '<div class="xp" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+lvlPct+'"><i style="width:'+lvlPct+'%"></i></div>'+
+       '<div class="sub" style="margin:4px 0 0">Points: ✓ quest +10 · ✏️ story +5 · 📷 photo +5 · 🌟 all 5 in a day +20 · 🎁 weekly chest +100</div></div>';
+    var wp = w.needed ? Math.min(100, Math.round(w.done/w.needed*100)) : 0;
+    h+='<div class="card"><div class="chest"><div class="box'+(w.won?' open':'')+'" aria-hidden="true">'+(w.won?'🎉':'🧰')+'</div><div class="grow"><b style="font-size:17px">'+(w.won?'Weekly chest opened! +100':'Weekly treasure chest')+'</b>'+
+       '<div class="sub" style="margin:0">'+(w.won?'You finished 80% of this week\'s quests. Super!':'Finish '+w.needed+' of this week\'s '+w.total+' quests (80%) to open it. Done: '+w.done+'.')+'</div>'+
+       '<div class="xp"><i style="width:'+wp+'%;background:linear-gradient(90deg,#ffd43b,#ff9f1c)"></i></div></div></div></div>';
+    h+='<div class="card"><b style="font-size:17px">🏅 Badges</b><div class="badges">'+st.badges.map(function(b){return '<div class="badge '+(b.got?'yes':'no')+'"><span class="e">'+b.emoji+'</span>'+esc(b.name)+'</div>'}).join('')+'</div></div>';
+    h+='<div class="card"><div class="row"><b style="font-size:17px" class="grow">🎁 Reward shop</b><span class="cost">You have 💎 '+st.points+'</span></div>';
+    var act=g.rewards.filter(function(r){return r.active});
+    if(!act.length) h+='<p class="sub">No rewards yet. Ask a parent to add some!</p>';
+    act.forEach(function(r){ var can=st.points>=r.cost;
+      h+='<div class="shop"><span class="e" aria-hidden="true">'+esc(r.emoji)+'</span><div class="t">'+esc(r.title)+'<div class="cost">💎 '+r.cost+(can?'':' · need '+(r.cost-st.points)+' more')+'</div></div>'+
+         '<button class="sm'+(can?'':' ghost')+'" data-redeem="'+r.id+'"'+(can?'':' disabled')+'>'+(can?'Get it!':'🔒')+'</button></div>'; });
+    if(g.requests.length){
+      h+='<div class="wd" style="font-size:15px">My requests</div>';
+      g.requests.slice(0,6).forEach(function(q){ h+='<div class="shop"><span class="e" aria-hidden="true">'+esc(q.emoji||'🎁')+'</span><div class="t">'+esc(q.title)+'<div class="cost">💎 '+q.cost+'</div></div><span class="st '+q.status+'">'+({pending:'Waiting for parent',approved:'Approved 🎉',rejected:'Not this time'})[q.status]+'</span></div>'; });
+    }
+    return h+'</div>';
+  }
   function weekView(week){
     var streak=0; (week||[]).slice().reverse().every(function(w,i){ if(w.stars>0){streak++;return true;} return i===0; });
     var tot=(week||[]).reduce(function(a,w){return a+w.stars},0);
@@ -273,19 +350,76 @@
     var d=state.data;
     var h='<div class="row"><div class="grow"><h1>Parent desk</h1><p class="sub">Ayush Quest for '+esc(d.kid_name)+'</p></div><button class="ghost sm" id="bq-out">Sign out</button></div>';
     h+='<div class="tabs" role="tablist"><button role="tab" class="'+(state.tab==="progress"?"":"ghost")+'" data-tab="progress" aria-selected="'+(state.tab==="progress")+'">📈 Progress</button>'+
-       '<button role="tab" class="'+(state.tab==="tasks"?"":"ghost")+'" data-tab="tasks" aria-selected="'+(state.tab==="tasks")+'">📝 Tasks</button></div>';
+       '<button role="tab" class="'+(state.tab==="tasks"?"":"ghost")+'" data-tab="tasks" aria-selected="'+(state.tab==="tasks")+'">📝 Tasks</button>'+
+       '<button role="tab" class="'+(state.tab==="rewards"?"":"ghost")+'" data-tab="rewards" aria-selected="'+(state.tab==="rewards")+'">🎁 Rewards</button></div>';
     if(state.msg){h+='<div class="msg">'+esc(state.msg)+'</div>';state.msg=null;}
-    h+= state.tab==="progress" ? progress(d) : tasksView(d);
+    h+= state.tab==="progress" ? progress(d) : state.tab==="tasks" ? tasksView(d) : rewardsView();
     render(h);
     document.getElementById("bq-out").onclick=logout;
     el.querySelectorAll("[data-tab]").forEach(function(b){b.onclick=function(){state.tab=b.dataset.tab;state.edit=null;admin();}});
     if(state.tab==="tasks") wireTasks();
+    if(state.tab==="rewards") wireRewards();
+    el.querySelectorAll("[data-decide]").forEach(function(b){b.onclick=function(){
+      var parts=b.dataset.decide.split("|"); b.disabled=true;
+      rpc("bq_admin_decide",{p_code:state.code,p_id:parts[0],p_approve:parts[1]==="1"}).then(function(){state.msg=parts[1]==="1"?"Approved. Time to give the reward! 🎉":"Request declined. The points went back.";loadAdminGame();})
+        .catch(function(e){b.disabled=false;alert(e.message)});
+    }});
     el.querySelectorAll("[data-seephoto]").forEach(function(b){b.onclick=function(){
       var parts=b.dataset.seephoto.split("|"), box=b.parentNode; b.textContent="Loading…";
       rpc("bq_admin_photo",{p_code:state.code,p_task:parts[0],p_date:parts[1]}).then(function(data){
         box.innerHTML=data?'<img class="photo" alt="Task photo" src="'+data+'">':'<span class="sub">Photo was removed.</span>';
       }).catch(function(err){b.textContent="📷 See photo";alert(err.message)});
     }});
+  }
+  function loadAdminGame(){ return rpc("bq_admin_game",{p_code:state.code}).then(function(g){state.agame=g; if(state.mode==="admin") admin();}).catch(function(){}); }
+  function parentGame(){
+    var g=state.agame; if(!g) return '';
+    var st=g.stats, w=st.week, h='';
+    var pend=g.requests.filter(function(q){return q.status==="pending"});
+    if(pend.length){
+      h+='<div class="card" style="border-color:#ffd88a;box-shadow:0 6px 0 #ffd88a"><b style="font-size:17px">🔔 Reward requests</b>';
+      pend.forEach(function(q){ h+='<div class="shop"><span class="e" aria-hidden="true">'+esc(q.emoji||'🎁')+'</span><div class="t">'+esc(q.title)+'<div class="cost">💎 '+q.cost+' points</div></div><button class="sm" data-decide="'+q.id+'|1">Approve</button><button class="ghost sm" data-decide="'+q.id+'|0">No</button></div>'; });
+      h+='</div>';
+    }
+    h+='<div class="card"><div class="row"><div class="grow"><b style="font-size:17px">💎 '+st.points+' points</b><div class="sub" style="margin:0">Level '+st.level+' · '+esc(st.level_name)+' · earned '+st.earned+', spent '+st.spent+'</div></div><div class="center"><div class="bigstat">'+(w.won?'🎉':'🧰')+'</div></div></div>'+
+       '<p class="sub" style="margin:8px 0 0">This week: <b>'+w.done+'</b> of '+w.total+' quests done. Weekly chest needs '+w.needed+' (80%)'+(w.won?' — <b style="color:#2b8a3e">unlocked!</b>':'.')+' Chests won so far: '+st.weeks_won+'.</p>'+
+       '<p class="sub" style="margin:4px 0 0">Badges: '+st.badges.filter(function(b){return b.got}).map(function(b){return b.emoji}).join(' ')+(st.badges.some(function(b){return b.got})?'':'none yet')+'</p></div>';
+    return h;
+  }
+  function rewardsView(){
+    var g=state.agame; if(!g) return '<p class="sub">Loading…</p>';
+    var h='<div class="msg">Ayush earns points by doing quests. He can swap points for these rewards; each request comes to you to approve. Declined requests give the points back.</div>';
+    h+='<p><button id="bq-radd" style="width:100%">+ Add a reward</button></p>';
+    if(state.redit) h+=rewardForm(state.redit);
+    h+='<div class="card" style="padding:6px 14px">';
+    g.rewards.forEach(function(r){ h+='<div class="shop'+(r.active?'':' off')+'"><span class="e" aria-hidden="true">'+esc(r.emoji)+'</span><div class="t">'+esc(r.title)+(r.active?'':' (hidden)')+'<div class="cost">💎 '+r.cost+' points</div></div><button class="ghost sm" data-redit="'+r.id+'">Edit</button></div>'; });
+    if(!g.rewards.length) h+='<p class="sub">No rewards yet.</p>';
+    h+='</div>';
+    var done=g.requests.filter(function(q){return q.status!=="pending"});
+    if(done.length){ h+='<div class="wd">History</div><div class="card" style="padding:6px 14px">'; done.forEach(function(q){ h+='<div class="shop"><span class="e" aria-hidden="true">'+esc(q.emoji||'🎁')+'</span><div class="t">'+esc(q.title)+'<div class="cost">💎 '+q.cost+'</div></div><span class="st '+q.status+'">'+q.status+'</span></div>'; }); h+='</div>'; }
+    return h;
+  }
+  function rewardForm(r){
+    return '<div class="card"><form id="bq-rform"><b>'+(r.id?'Edit reward':'New reward')+'</b>'+
+      '<div class="row"><div style="width:80px"><label for="bq-re">Emoji</label><input id="bq-re" maxlength="4" value="'+esc(r.emoji||'🎁')+'" style="text-align:center;font-size:22px"></div>'+
+      '<div class="grow"><label for="bq-rt">Reward</label><input id="bq-rt" required maxlength="80" value="'+esc(r.title||'')+'"></div></div>'+
+      '<label for="bq-rc">Points needed</label><input id="bq-rc" type="number" min="1" max="100000" required value="'+(r.cost||200)+'">'+
+      '<label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="bq-ra" style="width:auto"'+(r.active===false?'':' checked')+'> Show in Ayush\'s shop</label>'+
+      '<div class="row" style="margin-top:12px"><button>Save</button><button type="button" class="ghost" id="bq-rcancel">Cancel</button><span class="grow"></span>'+
+      (r.id?'<button type="button" class="ghost" id="bq-rdel" style="color:#c92a2a">Delete</button>':'')+'</div></form></div>';
+  }
+  function wireRewards(){
+    document.getElementById("bq-radd").onclick=function(){state.redit={emoji:"🎁",title:"",cost:200,active:true};admin();};
+    el.querySelectorAll("[data-redit]").forEach(function(b){b.onclick=function(){state.redit=state.agame.rewards.filter(function(x){return x.id===b.dataset.redit})[0];admin();}});
+    var f=document.getElementById("bq-rform"); if(!f) return;
+    document.getElementById("bq-rcancel").onclick=function(){state.redit=null;admin();};
+    var del=document.getElementById("bq-rdel");
+    if(del) del.onclick=function(){ if(!confirm("Delete this reward?")) return;
+      rpc("bq_admin_delete_reward",{p_code:state.code,p_id:state.redit.id}).then(function(){state.redit=null;state.msg="Reward deleted.";loadAdminGame();}).catch(function(e){alert(e.message)}); };
+    f.onsubmit=function(e){e.preventDefault();
+      rpc("bq_admin_save_reward",{p_code:state.code,p_id:state.redit.id||null,p_emoji:document.getElementById("bq-re").value,p_title:document.getElementById("bq-rt").value,
+        p_cost:Number(document.getElementById("bq-rc").value),p_active:document.getElementById("bq-ra").checked})
+      .then(function(){state.redit=null;state.msg="Reward saved.";loadAdminGame();}).catch(function(e){alert(e.message)});};
   }
   function progress(d){
     var byDay={}, bySubj={}; SUBJ.forEach(function(s){bySubj[s]=0});
@@ -294,7 +428,8 @@
     for(var i=0;i<30;i++){var dt=new Date();dt.setDate(dt.getDate()-i);var k=dt.getFullYear()+"-"+String(dt.getMonth()+1).padStart(2,"0")+"-"+String(dt.getDate()).padStart(2,"0");
       days.push({day:k,stars:byDay[k]||0}); if(counting){ if(byDay[k]) streak++; else if(i>0) counting=false; }}
     var week=days.slice(0,7).reverse(), wk=week.reduce(function(a,b){return a+b.stars},0);
-    var h='<div class="card"><div class="row"><div class="grow"><b>This week</b><div class="stars">⭐ '+wk+'</div></div><div class="center"><b>Streak</b><div class="stars">🔥 '+streak+'</div></div></div>'+weekBars(week,5)+'</div>';
+    var h=parentGame();
+    h+='<div class="card"><div class="row"><div class="grow"><b>This week</b><div class="stars">⭐ '+wk+'</div></div><div class="center"><b>Streak</b><div class="stars">🔥 '+streak+'</div></div></div>'+weekBars(week,5)+'</div>';
     if(window.BQNative) h+='<div class="card"><b>🔔 8 PM bell</b><p class="sub" style="margin:4px 0 0">At 8 PM, if today\'s quests are not all done, the bell rings on every phone with this app. Only the parent code stops it (or it stops by itself when all quests are done, or after 30 minutes).</p></div>';
     h+='<div class="card"><b>Last 30 days by subject</b>';
     SUBJ.forEach(function(s){var c=bySubj[s]||0;h+='<div class="tl"><span class="tag '+cls(s)+'">'+ICON[s]+' '+s+'</span><span class="t"></span><b>'+c+'</b></div>';});
