@@ -155,7 +155,7 @@
   function open(code){
     render('<p class="sub center">Loading…</p>');
     rpc("bq_admin_get",{p_code:code}).then(function(d){state.code=code;state.mode="admin";state.data=d;store("bq_code",code);native("setCode",code);admin();loadAdminGame();})
-    .catch(function(){ return rpc("bq_kid_today",{p_code:code,p_date:today()}).then(function(d){state.code=code;state.mode="kid";state.data=d;store("bq_code",code);native("setCode",code);kid();loadGame(false);}); })
+    .catch(function(){ var _fd=today(); return rpc("bq_kid_today",{p_code:code,p_date:_fd}).then(function(d){state.code=code;state.mode="kid";state.data=d;state.loadedDate=_fd;store("bq_code",code);native("setCode",code);kid();loadGame(false);}); })
     .catch(function(e){store("bq_code",null);login(/wrong/i.test(e.message)?"That code didn't work. Try again.":e.message);});
   }
   function native(fn,arg){ try{ if(window.BQNative && BQNative[fn]) (arg===undefined?BQNative[fn]():BQNative[fn](arg)); }catch(e){} }
@@ -293,7 +293,7 @@
       img.src=url;
     });
   }
-  function refreshKid(){rpc("bq_kid_today",{p_code:state.code,p_date:today()}).then(function(d){state.data=d;kid();native("recheck");loadGame(true);});}
+  function refreshKid(){var _fd=today();rpc("bq_kid_today",{p_code:state.code,p_date:_fd}).then(function(d){state.data=d;state.loadedDate=_fd;kid();native("recheck");loadGame(true);});}
   // Points, levels, chest and rewards. Celebrates when something new is unlocked.
   function loadGame(celebrate){
     return rpc("bq_kid_game",{p_code:state.code}).then(function(g){
@@ -498,6 +498,8 @@
         p_title:document.getElementById("bq-t").value,p_details:document.getElementById("bq-dt").value,p_needs_adult:document.getElementById("bq-a").checked,p_active:document.getElementById("bq-ac").checked,p_for_date:document.getElementById("bq-fd").value||null})
       .then(function(){state.edit=null;reloadAdmin("Task saved.")}).catch(function(e){alert(e.message)});};
   }
+  function bqDateWatch(){ try{ if(state && state.mode==="kid" && state.code && state.loadedDate && state.loadedDate!==today()){ refreshKid(); } }catch(e){} }
+  try{ document.addEventListener("visibilitychange",function(){ if(!document.hidden) bqDateWatch(); }); window.addEventListener("focus",bqDateWatch); window.addEventListener("pageshow",bqDateWatch); setInterval(bqDateWatch,60000); }catch(e){}
   var saved=store("bq_code"); if(saved) open(saved); else login();
 })();
 </script>
